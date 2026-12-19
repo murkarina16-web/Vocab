@@ -1,4 +1,4 @@
-const CACHE='vocab-v2212-20261219';
+const CACHE='vocab-v2213-20261219';
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(['./index.html']);await Promise.allSettled(['./','./manifest.json','./icon.png','./icon512.png'].map(url=>cache.add(url)));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const key of await caches.keys())if(key.startsWith('vocab-')&&key!==CACHE)await caches.delete(key)})()));
 self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const result=await fetch(req,{cache:'no-cache'});if(result.ok){try{await cache.put(req,result.clone())}catch(_){}}if(result.ok||req.mode!=='navigate')return result;throw Error('navigation failed')}catch(_){return (await cache.match(req))||(req.mode==='navigate'?await cache.match('./index.html'):null)||Response.error()}})())});
